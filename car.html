@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Toy cars in 3D — Zunbella</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #e4dfd9; font: 600 15px/1.4 "Segoe UI", system-ui, sans-serif; color: #2b211a; }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+    canvas:active { cursor: grabbing; }
+    canvas:focus-visible { outline: 3px solid #a4602a; outline-offset: -3px; }
+    #bar, #cars { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; gap: 6px; padding: 6px; border-radius: 14px; background: #fffaf3e6; }
+    #bar button, #cars button { font: inherit; color: inherit; border: 0; border-radius: 10px; padding: 9px 14px; background: none; cursor: pointer; white-space: nowrap; }
+    #bar button:hover, #cars button:hover { background: #f1e2d0; }
+    #bar button:focus-visible, #cars button:focus-visible { outline: 3px solid #a4602a; }
+    #bar button[aria-pressed=true], #cars button[aria-pressed=true] { background: #2b211a; color: #fffaf3; }
+    #cars { top: 22px; bottom: auto; }
+    #note { position: fixed; inset: 0; display: grid; place-items: center; pointer-events: none; }
+    [hidden] { display: none !important; }
+    @media (max-width: 520px) { #cars { width: calc(100vw - 24px); box-sizing: border-box; overflow-x: auto; } #cars button { font-size: 13px; padding: 9px 7px; } #cars { gap: 2px; } }
+    #note:empty { display: none; }
+    .bare #bar, .bare #cars { display: none; }
+  </style>
+</head>
+<body>
+  <canvas id="view" tabindex="0" aria-label="3D toy car. Drag or use the arrow keys to turn it, click a door to open or close it, click the smoke module to switch the smoke, scroll or use plus and minus to zoom."></canvas>
+  <p id="note" role="status">Loading the toy…</p>
+  <div id="cars" role="group" aria-label="Choose a toy"><button data-car="luxury" aria-pressed="true">Luxury SUV</button><button data-car="offroad" aria-pressed="false">Off-roader</button><button data-car="sports" aria-pressed="false">Sports car</button><button data-car="crawler" aria-pressed="false">Rock crawler</button></div>
+  <div id="bar"><button id="door" aria-pressed="true" disabled>Close all</button><button id="smoke" aria-pressed="false" hidden>Smoke off</button><button id="spin" aria-pressed="false">Spin</button><button id="reset">Reset view</button></div>
+  <script type="module" src="js/car.js"></script>
+</body>
+</html>

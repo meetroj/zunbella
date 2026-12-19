@@ -1,0 +1,17 @@
+{
+  "name": "zunbella",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Zunbella interactive toy showroom using HTML, CSS, JavaScript and local Three.js assets.",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "dev": "node scripts/server.cjs",
+    "start": "node scripts/server.cjs",
+    "build": "node scripts/build.cjs",
+    "preview": "node scripts/server.cjs --dist",
+    "hero-models": "node scripts/hero-models.mjs"
+  }
+}

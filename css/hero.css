@@ -1,0 +1,127 @@
+html, body { margin: 0; background: #f4dac6; }
+body { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; color: #2f2a26; }
+/* Same crop as the 3D scene, so the photo shows first and stays if WebGL is unavailable. */
+/* js/hero.js makes the hero taller than the screen for the scroll story; its pinned part stays in place meanwhile. */
+.hero { position: relative; }
+.hero-pin { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 560px; overflow: clip; background: url('../assets/bg/hero-bg-clear.webp') center bottom / cover no-repeat; }
+.story-mark { position: absolute; top: 100svh; }
+.hero-stage, .hero-stage canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.hero-stage canvas { touch-action: pan-y; }   /* sideways drags turn a toy, up-down still scrolls */
+.hero a, .hero button { color: inherit; font: inherit; text-decoration: none; }
+.hero :focus-visible { outline: 3px solid #1f4d3a; outline-offset: 3px; }
+
+/* Header and headline fade out as the story starts; the header returns with the toy's details (--intro, --head: js/hero.js). */
+.site-header { opacity: var(--head, 1); transform: translateY(calc((1 - var(--head, 1)) * -70px)); will-change: opacity; }
+.hero-copy { opacity: var(--intro, 1); transform: translateY(var(--slide, 0)); will-change: opacity; }
+.no-head .site-header, .past-intro .hero-copy { visibility: hidden; }
+
+/* Header */
+.site-header { position: relative; z-index: 2; display: flex; align-items: center; gap: 24px; padding: 18px clamp(18px, 8vw, 150px) 0; }
+.logo img { display: block; width: auto; height: 46px; }
+.site-nav { display: flex; gap: 8px; margin: 0 auto; font-size: 14px; font-weight: 600; }
+.site-nav a { padding: 7px 14px; border-radius: 20px; }
+.site-nav a:hover { background: #ffffff80; }
+.site-nav a[aria-current="page"] { background: #f6c27f; }
+.header-tools { display: flex; align-items: center; gap: 22px; }
+.icon-button { position: relative; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; background: none; cursor: pointer; }
+.icon-button svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.icon-button b { position: absolute; top: -4px; right: -6px; min-width: 18px; height: 18px; border-radius: 9px; background: #f2b23e; font-size: 11px; line-height: 18px; text-align: center; }
+
+/* Headline. pointer-events: none lets the toys behind it be hovered; links switch it back on. */
+.hero-copy { position: relative; z-index: 1; max-width: 640px; padding: clamp(14px, 4.2vh, 72px) clamp(18px, 8vw, 150px) 0; pointer-events: none; }
+.hero-copy a, .hero-copy button { pointer-events: auto; }
+.eyebrow { margin: 0 0 clamp(8px, 1.6vh, 18px); font-size: 12px; font-weight: 600; letter-spacing: .38em; }
+.hero h1 { margin: 0; font-size: clamp(34px, min(4.2vw, 6.9vh), 62px); font-weight: 700; line-height: 1.05; letter-spacing: -.02em; color: #1f4d3a; }
+.hero h1 span { display: block; color: #e07a3a; }
+.lead { max-width: 25em; margin: clamp(12px, 2.2vh, 26px) 0 clamp(14px, 2.4vh, 30px); font-size: clamp(15px, 1.15vw, 17px); line-height: 1.45; color: #5d544d; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; }
+.button { display: inline-flex; align-items: center; gap: 10px; padding: 12px 22px; border-radius: 30px; background: #1f4d3a; color: #fff !important; font-size: 14px; font-weight: 600; }
+.button:hover { background: #2a6650; }
+.watch { display: inline-flex; align-items: center; gap: 10px; padding: 0; border: 0; background: none; cursor: pointer; font-size: 14px; font-weight: 600; }
+.watch i { display: grid; place-items: center; width: 34px; height: 34px; border: 1.5px solid currentColor; border-radius: 50%; }
+.watch svg { width: 12px; height: 12px; margin-left: 2px; fill: currentColor; }
+
+/* One details panel per toy. --p (0 to 1) fills it in line by line as the toy arrives. */
+.toy-details { position: absolute; z-index: 1; left: 52%; top: 50%; width: min(520px, 42%); opacity: calc(1 - var(--away, 0) * 2.2); transform: translate(calc(var(--away, 0) * -45vw), -38%); visibility: hidden; pointer-events: none; }
+.toy-details.shown { visibility: visible; }
+.toy-details > * { --a: clamp(0, calc((var(--p, 0) - var(--i) * .13) / .4), 1); opacity: var(--a); transform: translateY(calc((1 - var(--a)) * 48px)); will-change: opacity, transform; }
+.toy-details > :nth-child(1) { --i: 0; } .toy-details > :nth-child(2) { --i: 1; } .toy-details > :nth-child(3) { --i: 2; }
+.toy-details > :nth-child(4) { --i: 3; } .toy-details > :nth-child(5) { --i: 4; }
+.toy-details a { pointer-events: auto; }
+.hero h2 { margin: 0; font-size: clamp(30px, 3.4vw, 50px); font-weight: 700; line-height: 1.05; letter-spacing: -.02em; color: #1f4d3a; }
+.toy-details .lead { margin: 14px 0 22px; }
+.features { display: flex; flex-wrap: wrap; gap: 14px 26px; margin: 0 0 28px; padding: 0; list-style: none; }
+.features li { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; line-height: 1.2; }
+.features svg { width: 28px; height: 28px; flex: none; fill: none; stroke: #2f2a26; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Shop by age. --come (0 to 1): the heading follows the toy in from the right. --p: the cards fill in one by one. */
+.ages { position: absolute; z-index: 1; left: clamp(14px, 8vw, 150px); right: clamp(14px, 8vw, 150px); bottom: clamp(20px, 6vh, 64px); opacity: calc(1 - var(--gone, 0) * 1.5); transform: translateX(calc(var(--gone, 0) * -45vw)); visibility: hidden; }
+.ages.shown { visibility: visible; }
+.ages header { opacity: clamp(0, calc((var(--come, 0) - .25) * 2.5), 1); transform: translateX(calc((1 - var(--come, 0)) * 55vw)); will-change: opacity, transform; }
+.ages h2 { text-transform: uppercase; letter-spacing: 0; }
+.ages .lead { max-width: none; margin: 10px 0 clamp(16px, 3.4vh, 34px); }
+.ages ul { display: grid; grid-template-columns: repeat(6, 1fr); gap: clamp(8px, 1.1vw, 18px); margin: 0; padding: 0; list-style: none; }
+.ages li { --a: clamp(0, calc((var(--p, 0) - var(--i) * .13) / .35), 1); height: clamp(210px, 45vh, 420px); opacity: var(--a); transform: translateY(calc((1 - var(--a)) * 60px)); filter: blur(calc((1 - var(--a)) * 10px)); }
+.ages li:nth-child(1) { --i: 0; background: #cfd0ae; color: #1d3b2a; } .ages li:nth-child(2) { --i: 1; background: #f2b9a0; color: #5b1a14; }
+.ages li:nth-child(3) { --i: 2; background: #fbd48a; color: #4a2c0c; } .ages li:nth-child(4) { --i: 3; background: #b4d2e0; color: #123c52; }
+.ages li:nth-child(5) { --i: 4; background: #f8c79c; color: #6a2412; } .ages li:nth-child(6) { --i: 5; background: #dfc6e4; color: #2a1f6b; }
+.ages li { border-radius: 18px; overflow: hidden; }
+.ages a { position: relative; display: block; box-sizing: border-box; height: 100%; padding-top: clamp(10px, 2vh, 18px); border-radius: inherit; text-align: center; font-size: clamp(13px, 1.05vw, 17px); font-weight: 600; line-height: 1.2; }
+.ages a:focus-visible { outline-offset: -4px; }
+.ages b { display: block; font-size: clamp(22px, 2.3vw, 36px); line-height: 1.1; letter-spacing: -.02em; }
+.ages img { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; max-height: 72%; object-fit: contain; object-position: bottom; transform-origin: 50% 90%; transition: transform .35s ease-out; }
+.ages a:hover img { transform: scale(1.06); }
+.ages.plain { --come: 1; --p: 1; position: relative; left: 0; right: 0; bottom: 0; padding: 40px clamp(14px, 8vw, 150px); background: #f4dac6; visibility: visible; }
+
+/* The road: one text per kind of toy. js/hero.js moves each one along with its scene and fades it. */
+.kinds article { position: absolute; z-index: 1; left: clamp(18px, 8vw, 150px); top: 21%; width: min(430px, 31vw); opacity: 0; visibility: hidden; pointer-events: none; will-change: opacity, transform; }
+.kinds .shown { visibility: visible; }
+.kinds a { pointer-events: auto; }
+.kinds .lead { margin: 12px 0 20px; }
+.kinds.plain { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 36px; padding: 40px clamp(18px, 8vw, 150px); background: #f4dac6; }
+.kinds.plain article { position: static; width: auto; opacity: 1; visibility: visible; }
+
+/* About us: the text is painted on the toy's flag by js/hero.js, so here it is only for screen readers (and for browsers without 3D). */
+.about { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.about.plain { position: relative; z-index: 1; width: auto; height: auto; clip-path: none; padding: 40px clamp(18px, 8vw, 150px); background: #f4dac6; }
+
+/* Playful footer */
+.site-footer { position: relative; overflow: hidden; padding: clamp(70px, 9vw, 150px) clamp(18px, 8vw, 150px) 28px; background: #f4dac6; color: #163f2e; }
+.site-footer a { color: inherit; text-decoration: none; }
+.footer-doodles { position: absolute; inset: 0 0 auto; height: clamp(210px, 28vw, 390px); pointer-events: none; }
+.doodle { position: absolute; fill: none; stroke: #dfc9b2; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
+.doodle-puzzle { top: -14px; left: 7%; width: clamp(150px, 19vw, 275px); transform: rotate(-8deg); }
+.doodle-car { top: 10px; right: 2%; width: clamp(260px, 34vw, 490px); transform: rotate(-2deg); }
+.doodle-block { top: 120px; left: 1%; width: clamp(130px, 15vw, 220px); opacity: .7; transform: rotate(5deg); }
+.footer-content { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(260px, .9fr) minmax(280px, 1.1fr); gap: clamp(48px, 10vw, 180px); align-items: end; max-width: 1180px; margin: 0 auto; padding-top: clamp(80px, 11vw, 170px); }
+.footer-links h2 { margin: 0 0 clamp(24px, 3vw, 38px); font-size: clamp(48px, 7vw, 86px); line-height: .95; letter-spacing: -.055em; }
+.footer-links nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 28px; }
+.footer-links a { width: fit-content; padding: 4px 0; font-size: clamp(18px, 2vw, 27px); font-weight: 500; border-bottom: 2px solid transparent; }
+.footer-links a:hover { border-bottom-color: currentColor; }
+.footer-about { padding-bottom: 4px; }
+.footer-kicker { margin: 0 0 12px; font-size: 12px; font-weight: 700; letter-spacing: .28em; }
+.footer-about h2 { margin: 0 0 16px; font-size: clamp(30px, 4vw, 48px); line-height: 1.05; letter-spacing: -.035em; }
+.footer-about p:not(.footer-kicker) { max-width: 34em; margin: 0 0 24px; font-size: clamp(15px, 1.3vw, 18px); line-height: 1.6; color: #5d544d; }
+.footer-about > a { display: inline-flex; gap: 10px; align-items: center; padding-bottom: 4px; border-bottom: 2px solid #163f2e; font-weight: 700; }
+.footer-bottom { position: relative; z-index: 1; display: flex; justify-content: space-between; gap: 24px; max-width: 1180px; margin: clamp(70px, 9vw, 130px) auto 0; padding-top: 22px; border-top: 1px solid #163f2e33; font-size: 13px; }
+.footer-bottom p { margin: 0; }
+.footer-bottom a { font-weight: 700; }
+
+@media (max-width: 900px) {
+  .site-nav { display: none; }
+  .header-tools { margin-left: auto; }
+  .logo img { height: 38px; }
+}
+@media (max-width: 700px) {
+  .footer-doodles { height: 250px; }
+  .doodle-puzzle { left: -28px; width: 170px; }
+  .doodle-car { top: 52px; right: -96px; width: 340px; }
+  .doodle-block { display: none; }
+  .footer-content { grid-template-columns: 1fr; gap: 48px; padding-top: 120px; }
+  .footer-links h2 { font-size: clamp(48px, 15vw, 72px); }
+  .footer-links nav { gap: 12px 18px; }
+  .footer-bottom { flex-direction: column; margin-top: 72px; }
+}
+@media (orientation: portrait), (max-width: 700px) { .toy-details { left: clamp(18px, 8vw, 150px); right: clamp(18px, 8vw, 150px); top: 70px; width: auto; transform: translateX(calc(var(--away, 0) * -45vw)); } }
+@media (orientation: portrait), (max-width: 700px) { .kinds article { right: clamp(18px, 8vw, 150px); top: 92px; width: auto; } .ages ul { grid-template-columns: repeat(3, 1fr); } .ages li { height: clamp(150px, 27vh, 330px); } }
+@media (max-width: 600px) { .hero-copy { padding-top: 22px; } .lead { margin: 16px 0 20px; } .eyebrow { margin-bottom: 12px; } }

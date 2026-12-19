@@ -1,0 +1,58 @@
+body.loader-active { overflow: hidden; }
+#loading {
+  --intro-ink: #143d5b;
+  position: fixed; inset: 0; z-index: 1000;
+  display: grid; place-items: center; gap: 0;
+  background: #ffffff; color: var(--intro-ink);
+  isolation: isolate; overflow: visible;
+}
+#loading[hidden] { display: none; }
+#loading .loader-centre { width: min(520px, 76vw); transform: translateY(-10px); }
+#loading .loader-mark { position: relative; width: 100%; aspect-ratio: 268 / 150; }
+#loading .loader-art { position: absolute; inset: 0; }
+#loading .loader-word {
+  position: absolute; top: 43.333333%; left: 0; width: 100%;
+  display: flex; align-items: flex-end; flex-wrap: nowrap;
+}
+#loading .loader-letter { flex: 0 0 var(--letter-width); aspect-ratio: var(--letter-ratio); opacity: 0; transform-origin: 50% 85%; }
+#loading svg { display: block; width: 100%; height: 100%; overflow: hidden; }
+#loading .loader-letter svg { overflow: visible; }
+#loading .loader-star { position: absolute; left: 45.89552%; top: 0; width: 33.58209%; aspect-ratio: 90 / 83; opacity: 0; transform-origin: 50% 80%; }
+#loading .loader-cube { position: absolute; left: 23.50746%; top: 14.666667%; width: 22.38806%; aspect-ratio: 60 / 56; opacity: 0; transform-origin: center; }
+#loading .loader-lockup { position: absolute; width: 111.9403%; max-width: none; left: -6.34328%; top: 0; height: auto; opacity: 0; }
+#loading .loader-caption {
+  position: absolute; bottom: max(45px, env(safe-area-inset-bottom)); left: 24px; right: 24px;
+  text-align: center; font: 700 9px/1.6 Arial, Helvetica, sans-serif;
+  letter-spacing: 3px; color: #173e5f85;
+}
+#loading .loader-beats { display: flex; justify-content: center; gap: 7px; margin-bottom: 17px; }
+#loading .loader-beat { width: 5px; height: 5px; border-radius: 50%; background: var(--beat-colour); opacity: .2; transform: scale(.8); }
+#loading .loader-status { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#loading .loader-retry { display: none; margin: 18px auto 0; background: #143d5b; color: white; border: 0; padding: 12px 20px; border-radius: 30px; font: 700 12px Arial,sans-serif; letter-spacing: 0; cursor: pointer; }
+#loading[data-state="error"] .loader-retry { display: block; }
+#loading[data-state="error"] .loader-caption { letter-spacing: .4px; font-size: 12px; }
+.loader-preview-replay { position: fixed; z-index: 1001; top: 26px; right: 28px; border: 1px solid #143d5b30; border-radius: 30px; padding: 11px 18px; background: #ffffff85; color: #143d5b; font: 700 11px Arial,sans-serif; cursor: pointer; }
+.loader-preview-replay:focus-visible, #loading .loader-retry:focus-visible { outline: 3px solid #ef7756; outline-offset: 4px; }
+@media(max-width:600px) {
+  #loading .loader-centre { width: 82vw; transform: translateY(-15px); }
+  #loading .loader-caption { bottom: 35px; font-size: 8px; letter-spacing: 2.4px; }
+  .loader-preview-replay { top: 18px; right: 18px; }
+}
+@media(prefers-reduced-motion:reduce) { #loading .loader-centre { transform: none; } }
+
+/* Eight opaque curtains span the entire viewport, one per letter. */
+#loading .loader-strips { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+#loading .loader-strip { position: absolute; left: var(--strip-left); top: 0; width: calc(12.5% + 1px); height: 100%; }
+#loading .loader-strip-fill { width: 100%; height: 100%; background: var(--strip-colour); opacity: 1; transform: scaleY(0); transform-origin: bottom; }
+#loading .loader-centre { position: relative; z-index: 1; }
+#loading .loader-caption { z-index: 1; }
+#loading .loader-art { z-index: 1; }
+#loading .loader-lockup { z-index: 2; }
+@media(prefers-reduced-motion:reduce) { #loading .loader-strips { display: none; } }
+
+
+/* Apply identical solid ink and edge separation to both animation and final logo. */
+#loading .loader-letter, #loading .loader-star, #loading .loader-cube, #loading .loader-lockup {
+  mix-blend-mode: normal;
+  filter: url('#loader-solid-ink');
+}
