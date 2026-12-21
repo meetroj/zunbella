@@ -4,7 +4,7 @@
 // the view travelling along, a new base lifts it there, the rest of the set blurs and slides away upwards,
 // and that toy's details fill in on the right. Scroll on: the base sinks again, the toy drives off to the left and "Shop by age" follows it in.
 // Then the same toy comes back from the right and follows a winding road past a little scene for each of three kinds of toy.
-// After the last one the road bends down out of the picture; the toy follows it, and comes back out of it with the "About us" flag on its back.
+// After the last one the road winds off the left edge of the picture in an S; the toy follows it, and comes back in along it with the "About us" flag on its back.
 // The 3D view stays pinned while the page scrolls underneath.
 import * as THREE from '../vendor/three.module.min.js';
 import { GLTFLoader } from '../vendor/loaders/GLTFLoader.js';
@@ -30,7 +30,7 @@ const STORY = { start: .05, enter: .9, leave: 1.35, exit: .95, cards: 2.1, fille
 // The road: the first scene, the road and the toy arrive together from `start`, over `enter` (already `from` a stop away), then takes `step` to reach each next stop (there are as many as articles in .kinds).
 // view: how far down the view stays (share of `pan`). Metres: gap between stops, z of the road and how far it bends, its width, and z of the scenes.
 // size, scenes: how big the toy and the scenes are.
-const ROAD = { start: 3.2, enter: .7, from: -.3, step: .98, view: .47, gap: 1.4, z: .93, bend: .07, width: .17, side: 1.3, size: .62, scenes: .88 };
+const ROAD = { start: 3.2, enter: .7, from: -.3, step: .98, view: .47, gap: 1.4, z: .93, bend: 0, width: .17, side: 1.3, size: .62, scenes: .88 };
 // "About us": `turn` after the last stop the view glides on (over `glide`) to where the road bends down, the toy drives out of the picture (over
 // `out`), and then comes back out of the bend with the flag (over `back`).
 const END = kinds.length - 1, LAST = ROAD.start + ROAD.enter + ROAD.step * END, ABOUT = { turn: .1, glide: .75, out: .95, back: 1 };
@@ -187,7 +187,7 @@ let smoke = null;
 function addSmoke(holder, at, turntable, scale) {
   const COUNT = 420, seed = new Float32Array(COUNT * 4).map((_, i) => i % 4 ? Math.random() : i / 4 / COUNT), geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(COUNT * 3), 3)); geometry.setAttribute('seed', new THREE.BufferAttribute(seed, 4));
-  const material = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { now: { value: 0 }, scale: { value: 1 }, fade: { value: 1 } },
+  const material = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { now: { value: 0 }, scale: { value: 1 }, fade: { value: 1 }, gas: { value: 0 } },
     vertexShader: `attribute vec4 seed; uniform float now, scale; varying float age, spin;
       void main() {
         float clock = now / 2.4 + seed.x, n = floor(clock); age = fract(clock);
@@ -197,13 +197,13 @@ function addSmoke(holder, at, turntable, scale) {
         spin = a + age * (seed.w - .5) * 4.; vec4 v = modelViewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * v;
         gl_PointSize = scale * (.0042 + .026 * pow(far, .95)) * (.65 + .7 * seed.w) / -v.z;
       }`,
-    fragmentShader: `varying float age, spin; uniform float fade;
+    fragmentShader: `varying float age, spin; uniform float fade, gas;
       float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
       void main() {
         vec2 q = gl_PointCoord - .5; float r = length(q) * 2.; q = mat2(cos(spin), -sin(spin), sin(spin), cos(spin)) * q;
         float puff = smoothstep(1., .15, r + (noise(q * 6. + spin * 3.) - .5) * .7 + (noise(q * 13. + spin) - .5) * .35);
-        float a = puff * smoothstep(0., .03, age) * pow(1. - age, 1.25) * mix(.62, .22, smoothstep(.10, .85, age)) * fade; if (a < .004) discard;
+        float a = puff * smoothstep(0., .03, age) * pow(1. - age, 1.25) * mix(.62, .22, smoothstep(.10, .85, age)) * fade * gas; if (a < .004) discard;
         vec3 blue = mix(vec3(.0, .36, 1.), vec3(.10, .34, .86), smoothstep(.25, .8, age));
         gl_FragColor = vec4(mix(blue, vec3(.50, .64, .86), smoothstep(.5, 1., r) * .5) * (.82 + .34 * noise(q * 5. + 7.)), a);
         #include <colorspace_fragment>
@@ -230,16 +230,19 @@ const town = new THREE.Group(), TRACK = 2.3; town.visible = false; scene.add(tow
 const bendAt = x => ROAD.z + ROAD.bend * Math.sin(x * 6.8), leanAt = x => Math.atan(ROAD.bend * 6.8 * Math.cos(x * 6.8));   // lean: the road's direction, 0 = straight left, 90 degrees = straight towards the viewer
 const facingOf = lean => Math.atan2(-Math.cos(lean), Math.sin(lean));
 const bend = { x: -99, z: 0, lean: 0, R: .15, key: '' };     // where the road leaves its waves and bends down towards the viewer
-function bendDown(d) {                                       // the place `d` metres into the bend: an arc, then straight on
-  const turned = bend.lean + d / bend.R, lean = Math.min(turned, 85 * degrees), rest = Math.max(0, turned - lean) * bend.R;
-  return { x: bend.x - bend.R * (Math.sin(lean) - Math.sin(bend.lean)) - rest * Math.cos(lean), z: bend.z - bend.R * (Math.cos(bend.lean) - Math.cos(lean)) - rest * Math.sin(lean), lean };
+const DIVE = { len: 1, step: .004, turn: 55, end: 12 }, dive = [];   // the road's S off the left edge: swings away from the viewer (turn degrees), then back towards it (end degrees)
+function bendDown(d) {                                       // the place `d` metres into the S (filled in by layRoad)
+  const i = Math.min(dive.length - 1, Math.max(0, d / DIVE.step)), a = dive[Math.floor(i)], b = dive[Math.ceil(i)], t = i % 1, far = Math.max(0, d - DIVE.len);
+  const lean = mix(a.lean, b.lean, t); return { x: mix(a.x, b.x, t) - far * Math.cos(lean), z: mix(a.z, b.z, t) - far * Math.sin(lean), lean };
 }
-function strip(points) {                                     // a flat ribbon along points { x, z, lean, width }
-  const at = [], uv = [], index = []; let v = 0;
-  points.forEach((p, i) => {
-    if (i) { v += Math.hypot(p.x - points[i - 1].x, p.z - points[i - 1].z) / points[0].width * 1.55; const a = i * 2 - 2; index.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
-    for (const side of [-1, 1]) { at.push(p.x + Math.sin(p.lean) * side * p.width / 2, 0, -p.z + Math.cos(p.lean) * side * p.width / 2); uv.push(side < 0 ? 0 : 1, v); }
-  });
+function strip(...lines) {                                   // flat ribbons along lines of points { x, z, lean, width }, in one mesh
+  const at = [], uv = [], index = [];
+  for (const points of lines) { const base = at.length / 3; let v = 0;
+    points.forEach((p, i) => {
+      if (i) { v += Math.hypot(p.x - points[i - 1].x, p.z - points[i - 1].z) / points[0].width * 1.55; const a = base + i * 2 - 2; index.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+      for (const side of [-1, 1]) { at.push(p.x + Math.sin(p.lean) * side * p.width / 2, 0, -p.z + Math.cos(p.lean) * side * p.width / 2); uv.push(side < 0 ? 0 : 1, v); }
+    });
+  }
   return new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(at, 3)).setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)).setIndex(index);
 }
 const asphalt = paint(256, 256, (g, w, h) => {
@@ -251,12 +254,16 @@ const road = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMater
 // The road and the flag depend on the shape of the screen.
 function layRoad({ left, w, top, h, portrait }) {
   const key = [left, w, top, h].join(); if (key === bend.key) return; bend.key = key;
-  const wide = ROAD.width * (portrait ? .67 : 1), lead = portrait ? .012 : .10, wave = Math.PI * 2 / 6.8; let x = -2.866;   // a spot where the waves already lead down, so the bend carries on from them
+  const wide = ROAD.width * (portrait ? .67 : 1), lead = -toWorld(left + w * (portrait ? .66 : .55), ROAD.z), wave = Math.PI * 2 / 6.8; let x = -2.866 - wave / 2;   // a spot where the waves already lead away, so the S carries on from them; lead: where it starts on screen
   while (-x - lead - END * spot.gap < .85) x -= wave;
-  Object.assign(bend, { x, z: bendAt(x), lean: leanAt(x), R: wide * .88, stop: (-x - lead) / spot.gap, rest: spot.mid + spot.roam * Math.cos(END * 2.2) - END * spot.gap }); bend.way = bend.rest - x + .42;   // stop: where the view ends up, counted in stops; rest: the toy's place at the last scene; way: from there until well out of the picture
+  Object.assign(bend, { x, z: bendAt(x), lean: leanAt(x), R: wide * .88, stop: (-x - lead) / spot.gap, rest: spot.mid + spot.roam * Math.cos(END * 2.2) - END * spot.gap }); bend.way = bend.rest - x + DIVE.len * .98;   // stop: where the view ends up, counted in stops; rest: the toy's place at the last scene; way: from there until well out of the picture
+  dive.length = 0; for (let d = 0, p = { x: bend.x, z: bend.z }; d <= DIVE.len + DIVE.step; d += DIVE.step) {
+    const k = d / DIVE.len, lean = mix(mix(bend.lean, -DIVE.turn * degrees, smooth(ramp(k, 0, .3))), DIVE.end * degrees, smooth(ramp(k, .35, .8)));
+    dive.push({ x: p.x, z: p.z, lean }); p = { x: p.x - Math.cos(lean) * DIVE.step, z: p.z - Math.sin(lean) * DIVE.step };   // lean < 0: heading away from the viewer
+  }
   const line = [], thin = Math.min(300, w * .4) / PHOTO.focal;
   for (let at = TRACK; at > x + .002; at -= at - x < .12 ? .004 : .02) line.push({ x: at, z: bendAt(at), lean: leanAt(at), width: wide });
-  for (let d = 0; d < .62; d += .003) { const p = bendDown(d); line.push({ ...p, width: mix(wide, thin * p.z, smooth(ramp(Math.sin(p.lean), .3, 1))) }); }   // a little narrower towards the viewer, or it would fill the corner
+  for (let d = 0; d < DIVE.len; d += .003) { const p = bendDown(d); line.push({ ...p, width: mix(wide, thin * p.z, smooth(ramp(Math.sin(p.lean), .3, 1))) }); }   // a little narrower towards the viewer, or it would fill the corner
   road.geometry.dispose(); road.geometry = strip(line);
   let to = x; while ((to + bend.stop * spot.gap) * PHOTO.focal / bendAt(to) + PHOTO.x - left < w * (portrait ? .90 : .83)) to += .002;   // where the toy stops with the flag
   bend.back = bend.rest - to; const z = bendAt(to), high = t => EYE - (top + h * t - PHOTO.horizon + spot.panPx * ROAD.view) * z / PHOTO.focal, pole = to + bend.stop * spot.gap - spot.roadSize * .1;   // high: height above the floor of a screen row
@@ -336,7 +343,7 @@ function onRoad() {
   const shift = tour * spot.gap, leaving = ramp(shown, LAST + ABOUT.turn, LAST + ABOUT.turn + ABOUT.out), rolled = x => (TRACK - x) * 1.05;   // 1.05: the bends make the road about that much longer
   if (leaving > 0) {
     const home = 1 - (1 - ramp(shown, LAST + ABOUT.turn + ABOUT.out, LAST + ABOUT.turn + ABOUT.out + ABOUT.back)) ** 2, e = leaving < 1 ? bend.way * smooth(leaving) : mix(bend.way, bend.back, home), p = wayAt(e);
-    return { x: p.x + shift, z: p.z, facing: facingOf(p.lean) + (leaving < 1 ? 0 : Math.PI), driven: rolled(bend.rest - (leaving < 1 ? e : bend.way * 2 - e)), size: spot.roadSize };   // it turns round out of sight
+    return { x: p.x + shift, z: p.z, facing: facingOf(p.lean) + (leaving < 1 ? 0 : Math.PI), driven: rolled(bend.rest - (leaving < 1 ? e : bend.way * 2 - e)), size: spot.roadSize };   // it turns round out of sight, off the left edge
   }
   const x = roadX(), along = x - shift;
   return { x, z: bendAt(along), facing: facingOf(leanAt(along)), driven: rolled(along), size: spot.roadSize };
@@ -560,9 +567,17 @@ function frame(now) {
   if (started) {
     const dt = Math.min(.05, gap / 1000), before = turns; clock += dt;
     let moved = running && advance(dt); whole = turns !== before;
-    if (story()) moved = true;
+    const scrolled = story(); if (scrolled) moved = true;
     if (moved) { arrange(); dirty = shadowDue = true; if (whole) renderer.shadowMap.needsUpdate = odd = !odd; }   // shadows of a moving set follow at half rate
-    if (smoke && running && (leaving < 1 || tour > -1) && smoke.material.uniforms.fade.value > 0) { smoke.material.uniforms.now.value = clock + 10; dirty = true; }
+    // The smoke only comes while the crawler is hovered or on the move (the set turning, the page scrolling it along); a toy standing still is quiet.
+    if (smoke) {
+      const own = blocks.find(b => b.turntable === smoke.turntable), gas = smoke.material.uniforms.gas;
+      if (running && (whole || scrolled || own === hovered || own?.spin !== 0)) smoke.until = clock + .5;
+      const goal = clock < smoke.until ? 1 : 0, was = gas.value;
+      gas.value += Math.sign(goal - was) * Math.min(Math.abs(goal - was), dt * (goal ? 2 : 1));
+      if (gas.value !== was) dirty = true;
+      if (running && gas.value > 0 && (leaving < 1 || tour > -1) && smoke.material.uniforms.fade.value > 0) { smoke.material.uniforms.now.value = clock + 10; dirty = true; }
+    }
     if (flag.visible && running) { wind.value = clock; dirty = true; }
     // Slow graphics: step the resolution down instead of stuttering (after the first seconds, which are always slower).
     slow = gap > 22 && gap < 400 ? slow + 1 : Math.max(0, slow - 1);

@@ -15,14 +15,19 @@ body { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-ser
 .hero-copy { opacity: var(--intro, 1); transform: translateY(var(--slide, 0)); will-change: opacity; }
 .no-head .site-header, .past-intro .hero-copy { visibility: hidden; }
 
-/* Header */
-.site-header { position: relative; z-index: 2; display: flex; align-items: center; gap: 24px; padding: 18px clamp(18px, 8vw, 150px) 0; }
-.logo img { display: block; width: auto; height: 46px; }
-.site-nav { display: flex; gap: 8px; margin: 0 auto; font-size: 14px; font-weight: 600; }
-.site-nav a { padding: 7px 14px; border-radius: 20px; }
-.site-nav a:hover { background: #ffffff80; }
-.site-nav a[aria-current="page"] { background: #f6c27f; }
-.header-tools { display: flex; align-items: center; gap: 22px; }
+/* Header: a slim cream capsule hanging from the very top edge (no gap above it) (logo + tagline). The links sit in dark green at its right end; the green meets the cream in an S-curve.
+   It slides away when you scroll down and comes back when you scroll up (.tucked, set by the script at the end of index.html). */
+.site-header { position: relative; z-index: 2; display: flex; align-items: stretch; min-height: clamp(58px, 5vw, 70px); margin: 0 clamp(14px, 4vw, 72px); padding-left: clamp(18px, 2.4vw, 36px); border-radius: 0 0 50px 50px; background: #fdf1e4; box-shadow: 0 8px 24px #7a4a1f26; transition: transform .35s ease, opacity .35s ease; }
+.site-header.tucked { transform: translateY(calc(-100% - 30px)); opacity: 0; pointer-events: none; }
+.logo { display: flex; align-items: center; }
+.logo img { display: block; width: auto; height: clamp(46px, 4vw, 56px); }
+.tagline { align-self: center; margin-left: 16px; padding: 4px 0 4px 16px; border-left: 2px solid #1f4d3a; font-size: clamp(13px, 1.1vw, 17px); font-weight: 700; color: #1f4d3a; white-space: nowrap; }
+.site-nav { position: relative; display: flex; align-items: center; gap: clamp(16px, 2.4vw, 40px); margin-left: auto; padding: 0 clamp(26px, 3.4vw, 56px) 0 clamp(14px, 1.6vw, 26px); border-radius: 0 0 50px 0; background: #1f4d3a; font-size: clamp(13px, 1vw, 16px); font-weight: 700; color: #fff; }
+.site-nav::before { content: ""; position: absolute; top: 0; bottom: 0; left: -89px; width: 90px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 100' preserveAspectRatio='none'%3E%3Cpath fill='%231f4d3a' d='M90 0H50C26 0 32 48 16 78C9 92 5 100 0 100H90Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
+.site-nav a { position: relative; padding: 2px 0; transition: opacity .2s; }
+.site-nav a:hover { opacity: .75; }
+.site-nav a[aria-current="page"]::after { content: ""; position: absolute; left: -4px; right: -4px; bottom: -6px; height: 3px; border-radius: 2px; background: #f2b23e; }
+.site-header .menu-button { display: none; margin: auto 18px auto auto; }
 .icon-button { position: relative; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; background: none; cursor: pointer; }
 .icon-button svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .icon-button b { position: absolute; top: -4px; right: -6px; min-width: 18px; height: 18px; border-radius: 9px; background: #f2b23e; font-size: 11px; line-height: 18px; text-align: center; }
@@ -85,42 +90,59 @@ body { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-ser
 .about { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .about.plain { position: relative; z-index: 1; width: auto; height: auto; clip-path: none; padding: 40px clamp(18px, 8vw, 150px); background: #f4dac6; }
 
-/* Playful footer */
-.site-footer { position: relative; overflow: hidden; padding: clamp(70px, 9vw, 150px) clamp(18px, 8vw, 150px) 28px; background: #f4dac6; color: #163f2e; }
+/* Footer (matches the scroll-through reference): doodles, wordmark, 3 columns, hills, green bar */
+.site-footer { background: #fdeadb; color: #0a4d33; font-size: clamp(16px, 1.25vw, 20px); }
 .site-footer a { color: inherit; text-decoration: none; }
-.footer-doodles { position: absolute; inset: 0 0 auto; height: clamp(210px, 28vw, 390px); pointer-events: none; }
-.doodle { position: absolute; fill: none; stroke: #dfc9b2; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
-.doodle-puzzle { top: -14px; left: 7%; width: clamp(150px, 19vw, 275px); transform: rotate(-8deg); }
-.doodle-car { top: 10px; right: 2%; width: clamp(260px, 34vw, 490px); transform: rotate(-2deg); }
-.doodle-block { top: 120px; left: 1%; width: clamp(130px, 15vw, 220px); opacity: .7; transform: rotate(5deg); }
-.footer-content { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(260px, .9fr) minmax(280px, 1.1fr); gap: clamp(48px, 10vw, 180px); align-items: end; max-width: 1180px; margin: 0 auto; padding-top: clamp(80px, 11vw, 170px); }
-.footer-links h2 { margin: 0 0 clamp(24px, 3vw, 38px); font-size: clamp(48px, 7vw, 86px); line-height: .95; letter-spacing: -.055em; }
-.footer-links nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 28px; }
-.footer-links a { width: fit-content; padding: 4px 0; font-size: clamp(18px, 2vw, 27px); font-weight: 500; border-bottom: 2px solid transparent; }
-.footer-links a:hover { border-bottom-color: currentColor; }
-.footer-about { padding-bottom: 4px; }
-.footer-kicker { margin: 0 0 12px; font-size: 12px; font-weight: 700; letter-spacing: .28em; }
-.footer-about h2 { margin: 0 0 16px; font-size: clamp(30px, 4vw, 48px); line-height: 1.05; letter-spacing: -.035em; }
-.footer-about p:not(.footer-kicker) { max-width: 34em; margin: 0 0 24px; font-size: clamp(15px, 1.3vw, 18px); line-height: 1.6; color: #5d544d; }
-.footer-about > a { display: inline-flex; gap: 10px; align-items: center; padding-bottom: 4px; border-bottom: 2px solid #163f2e; font-weight: 700; }
-.footer-bottom { position: relative; z-index: 1; display: flex; justify-content: space-between; gap: 24px; max-width: 1180px; margin: clamp(70px, 9vw, 130px) auto 0; padding-top: 22px; border-top: 1px solid #163f2e33; font-size: 13px; }
+.site-footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.footer-main { position: relative; overflow: hidden; padding: clamp(18px, 2vw, 34px) clamp(18px, 8vw, 150px) clamp(90px, 9vw, 150px); }
+.footer-doodles { position: absolute; inset: 0; pointer-events: none; }
+.doodle { position: absolute; fill: none; stroke: #f6dcb8; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.doodle-puzzle { top: 1.5%; left: 3%; width: clamp(56px, 8vw, 140px); transform: rotate(-8deg); }
+.doodle-car { top: 10%; left: 17%; width: clamp(90px, 11vw, 190px); transform: rotate(-6deg); }
+.doodle-star { top: 8%; right: 20%; width: clamp(34px, 4.5vw, 80px); transform: rotate(12deg); }
+.doodle-block { top: 2%; right: 3%; width: clamp(60px, 8vw, 140px); }
+.doodle-trail { stroke-width: 4; stroke-dasharray: 2 14; }
+.doodle-trail-l { top: 20%; left: 0; width: clamp(50px, 7vw, 120px); }
+.doodle-trail-r { top: 11%; right: 0; width: clamp(130px, 20vw, 360px); }
+.footer-brand { position: relative; z-index: 1; text-align: center; }
+.footer-wordmark { position: relative; display: inline-block; font: 900 clamp(60px, 8vw, 132px)/1 "Segoe UI Black", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; letter-spacing: -.045em; }
+.footer-wordmark > span { display: block; padding-top: .12em; color: #075c3b; transform: rotate(-2deg); }
+.wm-star { position: absolute; top: -.02em; left: 54%; width: .55em; fill: #f6b947; stroke: #f6b947; stroke-width: 9; stroke-linejoin: round; transform: rotate(8deg); }
+.wm-rays { position: absolute; top: .02em; left: 24%; width: .42em; fill: none; stroke: #f6b947; stroke-width: 5; stroke-linecap: round; }
+.footer-tagline { display: flex; justify-content: center; align-items: center; gap: 14px; margin: 0; font-size: clamp(18px, 2.2vw, 36px); font-weight: 600; color: #0a4d33; }
+.footer-tagline i { width: clamp(24px, 3.4vw, 58px); height: 5px; border-radius: 9px; background: #f6b947; transform: rotate(-3deg); }
+.footer-tagline i:last-child { transform: rotate(3deg); }
+.footer-cols { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr 1.1fr; max-width: 1280px; margin: clamp(28px, 4vw, 70px) auto 0; }
+.footer-col { display: grid; align-content: start; gap: 12px; padding: 0 clamp(18px, 4vw, 70px); font-style: normal; }
+.footer-col + .footer-col { border-left: 1.5px solid #f2c27a; }
+.footer-col h2 { margin: 0 0 8px; font-size: clamp(24px, 2.4vw, 40px); font-weight: 800; letter-spacing: -.02em; }
+.footer-col a, .footer-col p { display: flex; align-items: center; gap: 18px; width: fit-content; margin: 0; line-height: 1.3; }
+.footer-contact svg { flex: none; width: 1.35em; height: 1.35em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.footer-wave { position: absolute; left: 0; bottom: 0; width: 100%; height: clamp(50px, 7.4vw, 130px); display: block; }
+.footer-bottom { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: clamp(18px, 2.4vw, 40px) clamp(18px, 8vw, 150px); background: #0a4d33; color: #fdeadb; }
 .footer-bottom p { margin: 0; }
-.footer-bottom a { font-weight: 700; }
+.footer-social { display: flex; align-items: center; gap: clamp(20px, 3vw, 48px); margin: 0; padding: 0 0 0 clamp(20px, 3vw, 48px); list-style: none; border-left: 1.5px solid #fdeadb99; }
+.footer-social svg { display: block; width: clamp(24px, 2.2vw, 34px); height: auto; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.footer-social .f { fill: currentColor; stroke: none; }
+.footer-social a:hover { opacity: .75; text-decoration: none; }
+.site-footer :focus-visible { outline: 3px solid #f6b947; outline-offset: 3px; }
 
 @media (max-width: 900px) {
-  .site-nav { display: none; }
-  .header-tools { margin-left: auto; }
-  .logo img { height: 38px; }
+  .site-nav:not(.open) { display: none; }
+  .site-header .menu-button { display: grid; }
+  /* The menu button opens the links as a green card under the header. */
+  .site-nav.open { position: absolute; top: calc(100% + 8px); right: 8px; flex-direction: column; align-items: stretch; gap: 6px; padding: 14px 26px; border-radius: 22px; text-align: center; }
+  .site-nav.open::before { display: none; }
+  .site-nav.open a[aria-current="page"]::after { left: 30%; right: 30%; }
 }
 @media (max-width: 700px) {
-  .footer-doodles { height: 250px; }
-  .doodle-puzzle { left: -28px; width: 170px; }
-  .doodle-car { top: 52px; right: -96px; width: 340px; }
-  .doodle-block { display: none; }
-  .footer-content { grid-template-columns: 1fr; gap: 48px; padding-top: 120px; }
-  .footer-links h2 { font-size: clamp(48px, 15vw, 72px); }
-  .footer-links nav { gap: 12px 18px; }
-  .footer-bottom { flex-direction: column; margin-top: 72px; }
+  .tagline { display: none; }
+  .footer-cols { grid-template-columns: 1fr; gap: 36px; }
+  .footer-col { padding: 0; }
+  .footer-col + .footer-col { border-left: 0; padding-top: 28px; border-top: 1.5px solid #f2c27a; }
+  .footer-bottom { flex-direction: column; align-items: flex-start; }
+  .footer-social { padding-left: 0; border-left: 0; }
+  .doodle-trail, .doodle-star { display: none; }
 }
 @media (orientation: portrait), (max-width: 700px) { .toy-details { left: clamp(18px, 8vw, 150px); right: clamp(18px, 8vw, 150px); top: 70px; width: auto; transform: translateX(calc(var(--away, 0) * -45vw)); } }
 @media (orientation: portrait), (max-width: 700px) { .kinds article { right: clamp(18px, 8vw, 150px); top: 92px; width: auto; } .ages ul { grid-template-columns: repeat(3, 1fr); } .ages li { height: clamp(150px, 27vh, 330px); } }
